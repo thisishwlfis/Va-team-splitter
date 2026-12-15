@@ -1072,7 +1072,7 @@ function savePng(){
 
   requestAnimationFrame(() => {
     const target = node.querySelector('.png-poster');
-    html2canvas(target, { backgroundColor: '#F6F7F3', scale: 2 }).then(canvas => {
+    html2canvas(target, { backgroundColor: '#F6F7F5', scale: 2 }).then(canvas => {
       const link = document.createElement('a');
       link.download = `matchsplit-result-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');

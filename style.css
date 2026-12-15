@@ -1,35 +1,37 @@
 /* ============================================================
    MatchSplit — Wicked Host Technical Editorial Design System
-   Inspired by store.teamwicked.me
+   Red Theme Edition (Layout inspired by store.teamwicked.me)
    ============================================================ */
 
 :root {
-  /* Wicked Host Light Palette */
-  --accent: #8CCB24;
-  --accent-hover: #7BB81D;
-  --accent-ink: #142006;
-  --accent-dark: #416315;
-  --accent-tint: rgba(140, 203, 36, 0.12);
-  --brand-orange: #D86834;
+  /* Red Brand Accent Palette */
+  --accent: #E11D2E;
+  --accent-hover: #C41524;
+  --accent-ink: #FFFFFF;
+  --accent-dark: #B3121F;
+  --accent-tint: rgba(225, 29, 46, 0.09);
 
-  /* Semantic Aliases (preserved for shared pages compatibility) */
+  /* Semantic Aliases */
   --red: var(--accent);
   --red-dark: var(--accent-dark);
   --red-tint: var(--accent-tint);
 
-  /* Surfaces & Ink */
-  --bg-page: #F6F7F3;
+  /* Wicked Host Inspired Neutral Surfaces & Hairlines */
+  --bg-page: #F6F7F5;
   --bg: #FFFFFF;
-  --bg-alt: #F1F3EE;
-  --ink: #171916;
-  --ink-soft: #687066;
-  --line: #D7DCD2;
-  --line-strong: #B8C0B1;
+  --bg-alt: #F1F2F0;
+  --ink: #171817;
+  --ink-soft: #666A68;
+  --line: #DADCD8;
+  --line-strong: #B8BCB5;
 
   /* Status */
-  --danger: #C93B2B;
-  --danger-bg: #FFF5F4;
-  --danger-line: #EBC8C4;
+  --danger: #B3121F;
+  --danger-bg: #FFF5F5;
+  --danger-line: #F1C4C8;
+  --success: #1B7A37;
+  --success-bg: #F2FBF4;
+  --success-line: #BBE2C5;
 
   /* Geometry — Sharp 0px cards/frames, 4px controls */
   --radius: 0px;
@@ -39,10 +41,10 @@
   --font-display: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* Elevation — Flat surfaces, shadow only on floating nav & modals */
-  --shadow-nav: 0 8px 24px rgba(17, 20, 15, 0.06);
+  /* Elevation — Flat surfaces, subtle shadow only on floating nav & modals */
+  --shadow-nav: 0 8px 24px rgba(17, 19, 18, 0.06);
   --shadow-sm: none;
-  --shadow-md: 0 18px 48px rgba(17, 20, 15, 0.14);
+  --shadow-md: 0 18px 48px rgba(17, 19, 18, 0.14);
 
   /* Transitions */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -250,7 +252,7 @@ main {
     var(--line) 5px,
     var(--line) 6px
   );
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
 @media (max-width: 640px) {
@@ -831,7 +833,7 @@ main {
 }
 
 .tag-chip button.remove-btn:hover {
-  color: var(--danger);
+  color: var(--accent);
 }
 
 .t-view-chip {
@@ -984,14 +986,14 @@ main {
 }
 
 .cap-btn:hover:not(:disabled) {
-  border-color: var(--brand-orange);
-  color: var(--brand-orange);
+  border-color: #D49B1A;
+  color: #8A6500;
 }
 
 .cap-btn.active {
-  background: rgba(216, 104, 52, 0.12);
-  border-color: var(--brand-orange);
-  color: var(--brand-orange);
+  background: #FFF7DC;
+  border-color: #D49B1A;
+  color: #8A6500;
 }
 
 .cap-btn:disabled {
@@ -1044,8 +1046,8 @@ main {
 }
 
 .side-badge.defense {
-  background: #171916;
-  border-color: #171916;
+  background: #171817;
+  border-color: #171817;
   color: #FCFCFC;
 }
 
@@ -1225,13 +1227,13 @@ main {
 }
 
 .map-result-badge-team2 {
-  background: #F1F3EE;
-  color: #171916;
+  background: #F1F2F0;
+  color: #171817;
 }
 
 .map-result-badge-common {
-  background: #D86834;
-  color: #FFFFFF;
+  background: #FFF4D6;
+  color: #7A5900;
 }
 
 .map-result-badge-spin {
@@ -1267,7 +1269,7 @@ main {
 }
 
 .map-side-pill.defense {
-  background: #171916;
+  background: #171817;
   color: #FCFCFC;
 }
 
@@ -1352,8 +1354,8 @@ main {
   font-weight: 800;
   padding: 3px 8px;
   border-radius: 2px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: linear-gradient(135deg, #FFE58A, #FFC93C);
+  color: #5C4300;
   white-space: nowrap;
 }
 
@@ -1421,21 +1423,21 @@ main {
 }
 
 .side-result-item.defense {
-  background: #171916;
-  border-color: #171916;
+  background: #171817;
+  border-color: #171817;
   color: #FCFCFC;
 }
 
 /* ============================================================
-   PNG EXPORT POSTER (Wicked Host Editorial Layout)
+   PNG EXPORT POSTER (Red Wicked Host Editorial Layout)
    ============================================================ */
 .png-poster {
   width: 1000px;
-  background: #F6F7F3;
+  background: #F6F7F5;
   padding: 44px;
   font-family: var(--font-body);
-  color: #171916;
-  border: 1px solid #D7DCD2;
+  color: #171817;
+  border: 1px solid #DADCD8;
 }
 
 .png-header {
@@ -1444,7 +1446,7 @@ main {
   align-items: center;
   padding-bottom: 18px;
   margin-bottom: 28px;
-  border-bottom: 1px solid #171916;
+  border-bottom: 1px solid #171817;
 }
 
 .png-logo {
@@ -1462,8 +1464,8 @@ main {
   width: 28px;
   height: 28px;
   border-radius: 4px;
-  background: #8CCB24;
-  color: #142006;
+  background: #E11D2E;
+  color: #FFFFFF;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1473,7 +1475,7 @@ main {
 .png-date {
   font-size: 12.5px;
   font-weight: 700;
-  color: #687066;
+  color: #666A68;
   letter-spacing: 0.06em;
   font-variant-numeric: tabular-nums;
 }
@@ -1489,7 +1491,7 @@ main {
   border-radius: 0;
   padding: 20px 18px;
   background: #FFFFFF;
-  border: 1px solid #D7DCD2;
+  border: 1px solid #DADCD8;
 }
 
 .png-team-title {
@@ -1498,7 +1500,7 @@ main {
   font-size: 13px;
   letter-spacing: 0.08em;
   margin-bottom: 10px;
-  color: #171916;
+  color: #171817;
 }
 
 .png-team-side {
@@ -1509,17 +1511,17 @@ main {
   padding: 4px 10px;
   border-radius: 2px;
   margin-bottom: 16px;
-  background: #F1F3EE;
-  color: #687066;
+  background: #F1F2F0;
+  color: #666A68;
 }
 
 .png-team-side.attack {
-  background: #8CCB24;
-  color: #142006;
+  background: #E11D2E;
+  color: #FFFFFF;
 }
 
 .png-team-side.defense {
-  background: #171916;
+  background: #171817;
   color: #FCFCFC;
 }
 
@@ -1534,28 +1536,28 @@ main {
   align-items: baseline;
   gap: 5px;
   font-size: 13.5px;
-  background: #F6F7F3;
-  border: 1px solid #D7DCD2;
+  background: #F6F7F5;
+  border: 1px solid #DADCD8;
   border-radius: 0;
   padding: 8px 10px;
 }
 
 .png-player-name {
   font-weight: 700;
-  color: #171916;
+  color: #171817;
 }
 
 .png-player-tag {
   font-weight: 500;
   font-size: 11px;
-  color: #687066;
+  color: #666A68;
 }
 
 .png-player-cap {
   font-size: 10px;
   font-weight: 800;
-  background: #8CCB24;
-  color: #142006;
+  background: #E11D2E;
+  color: #FFFFFF;
   border-radius: 2px;
   padding: 1px 5px;
   line-height: 1.4;
@@ -1613,12 +1615,12 @@ main {
 .png-footer {
   margin-top: 28px;
   padding-top: 14px;
-  border-top: 1px solid #D7DCD2;
+  border-top: 1px solid #DADCD8;
   text-align: center;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 800;
-  color: #416315;
+  color: #B3121F;
   letter-spacing: 0.12em;
 }
 
@@ -1877,6 +1879,232 @@ main {
 }
 
 /* ============================================================
+   ADMIN & REGISTER PAGES (admin.html / register.html)
+   ============================================================ */
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-form label span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+
+.admin-form input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.admin-form input:focus {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+.pending-section {
+  border: 1px solid var(--line);
+  background: var(--bg-alt);
+  padding: 18px;
+  margin-bottom: 20px;
+}
+
+.pending-empty {
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 10px 0 4px;
+}
+
+.pending-card {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.pending-card:last-child {
+  margin-bottom: 0;
+}
+
+.pending-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.pending-card-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pending-card-time {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.pending-player-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+
+.pending-player-row .p-tag {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pending-player-row .p-name {
+  color: var(--ink-soft);
+}
+
+.pending-player-row .p-tier {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-dark);
+}
+
+.pending-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+
+.btn-approve {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.btn-approve:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-reject {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-soft);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.btn-reject:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.admin-table-wrap {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.admin-table-head {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 36px;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-alt);
+  border-bottom: 1px solid var(--line);
+  font-size: 11.4px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.admin-table-head.no-delete {
+  grid-template-columns: 1.5fr 1fr 1fr;
+}
+
+.admin-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 36px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-row:last-child {
+  border-bottom: none;
+}
+
+.admin-row.no-delete {
+  grid-template-columns: 1.5fr 1fr 1fr;
+}
+
+@media (max-width: 640px) {
+  .admin-table-head {
+    display: none;
+  }
+  .admin-row,
+  .admin-row.no-delete {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+.admin-row input {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-alt);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  outline: none;
+}
+
+.admin-row input:focus {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+
+/* ============================================================
    TEAM AUTO-BALANCE OVERLAY
    ============================================================ */
 .balance-overlay {
@@ -1955,8 +2183,9 @@ main {
 }
 
 .balance-close:hover {
-  color: var(--ink);
-  border-color: var(--ink);
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-tint);
 }
 
 .balance-overlay-sub {
@@ -2223,14 +2452,14 @@ main {
 }
 
 /* ============================================================
-   WICKED HOST DARK THEME (Tournament Mode: html.bg-dark style)
+   WICKED HOST DARK THEME — RED EDITION (Tournament Mode)
    ============================================================ */
 body.tournament-theme {
-  --accent: #8CCB24;
-  --accent-hover: #9EE034;
-  --accent-ink: #142006;
-  --accent-dark: #A5DF47;
-  --accent-tint: rgba(140, 203, 36, 0.14);
+  --accent: #FF3B4E;
+  --accent-hover: #E6293B;
+  --accent-ink: #FFFFFF;
+  --accent-dark: #FF7A86;
+  --accent-tint: rgba(255, 59, 78, 0.14);
 
   --red: var(--accent);
   --red-dark: var(--accent-dark);
@@ -2238,15 +2467,15 @@ body.tournament-theme {
 
   --bg-page: #121211;
   --bg: #181917;
-  --bg-alt: #262726;
+  --bg-alt: #252624;
   --ink: #FCFCFC;
-  --ink-soft: #9CA39A;
-  --line: #3A3C39;
+  --ink-soft: #9CA09C;
+  --line: #383A37;
   --line-strong: #525550;
 
-  --danger: #FF7B72;
-  --danger-bg: rgba(255, 123, 114, 0.1);
-  --danger-line: rgba(255, 123, 114, 0.3);
+  --danger: #FF8F97;
+  --danger-bg: rgba(255, 59, 78, 0.12);
+  --danger-line: rgba(255, 59, 78, 0.34);
 
   --shadow-nav: 0 8px 24px rgba(0, 0, 0, 0.42);
   --shadow-md: 0 18px 48px rgba(0, 0, 0, 0.65);
@@ -2255,7 +2484,7 @@ body.tournament-theme {
 }
 
 body.tournament-theme .team-title.team-1 {
-  background: rgba(140, 203, 36, 0.14);
+  background: rgba(255, 59, 78, 0.14);
   border-color: var(--accent);
   color: var(--accent-dark);
 }
@@ -2308,6 +2537,12 @@ body.tournament-theme .group-btn {
   color: var(--ink-soft);
 }
 
+body.tournament-theme .cap-btn.active {
+  background: rgba(255, 214, 92, 0.14);
+  border-color: #E5B82E;
+  color: #FFE07D;
+}
+
 body.tournament-theme .group-controls {
   background: var(--bg);
   border: 1px solid var(--line);
@@ -2322,7 +2557,7 @@ body.tournament-theme .group-btn.active {
 body.tournament-theme .side-badge.defense,
 body.tournament-theme .side-result-item.defense,
 body.tournament-theme .map-side-pill.defense {
-  background: #262726;
+  background: #252624;
   border-color: #525550;
   color: #FCFCFC;
 }
