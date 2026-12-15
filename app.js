@@ -1072,7 +1072,7 @@ function savePng(){
 
   requestAnimationFrame(() => {
     const target = node.querySelector('.png-poster');
-    html2canvas(target, { backgroundColor: '#ffffff', scale: 2 }).then(canvas => {
+    html2canvas(target, { backgroundColor: '#F6F7F3', scale: 2 }).then(canvas => {
       const link = document.createElement('a');
       link.download = `matchsplit-result-${Date.now()}.png`;
       link.href = canvas.toDataURL('image/png');
@@ -1150,7 +1150,7 @@ function renderTempTierTrigger(){
     trigger.style.cssText = `background:${c.bg}; color:${c.text};`;
   }else{
     trigger.textContent = '티어 선택';
-    trigger.style.cssText = 'background:#F0F0F2; color:#9A9BA3; border:1.5px dashed #D8D9DE;';
+    trigger.style.cssText = 'background:var(--bg-alt); color:var(--ink-soft); border:1px dashed var(--line);';
   }
 }
 function wireTempTierPicker(){
@@ -2539,9 +2539,9 @@ async function tSaveResults(){
     tState.resultsDirty = false;
 
     msgBox.classList.remove('hidden');
-    msgBox.style.background = '#F3FBF4';
-    msgBox.style.borderColor = '#BEE3C4';
-    msgBox.style.color = '#1E7A32';
+    msgBox.style.background = 'var(--accent-tint)';
+    msgBox.style.borderColor = 'var(--accent)';
+    msgBox.style.color = 'var(--accent-dark)';
     msgBox.innerHTML = '<strong>저장 완료.</strong> data/tournament-results.json에 반영되었습니다.';
   }catch(err){
     msgBox.classList.remove('hidden');
@@ -3110,9 +3110,9 @@ if($('#btnSaveTournamentResult')){
       await saveTournamentResults(cfg, results, sha);
 
       msgBox.classList.remove('hidden');
-      msgBox.style.background = '#221012';
-      msgBox.style.borderColor = '#7a1420';
-      msgBox.style.color = '#ff8f97';
+      msgBox.style.background = 'var(--accent-tint)';
+      msgBox.style.borderColor = 'var(--accent)';
+      msgBox.style.color = 'var(--accent-dark)';
       msgBox.innerHTML = '<strong>경기 결과가 저장되었습니다.</strong> (data/tournament-results.json)';
     }catch(err){
       msgBox.classList.remove('hidden');

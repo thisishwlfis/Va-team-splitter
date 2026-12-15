@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>MatchSplit</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -13,23 +14,28 @@
 
     <div class="header-row">
       <header class="app-header">
-        <div class="logo-mark"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
-        <h1>MatchSplit</h1>
+        <div class="logo-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
+        <h1>MATCHSPLIT</h1>
         <div class="step-track" id="stepTrack">
-          <span class="step active" data-step="1">01 선택</span>
-          <span class="step" data-step="2">02 팀배정</span>
-          <span class="step" data-step="3">03 게임설정</span>
-          <span class="step" data-step="4">04 결과</span>
+          <span class="step active" data-step="1"><span class="step-num">01</span> 선택</span>
+          <span class="step" data-step="2"><span class="step-num">02</span> 팀배정</span>
+          <span class="step" data-step="3"><span class="step-num">03</span> 게임설정</span>
+          <span class="step" data-step="4"><span class="step-num">04</span> 결과</span>
         </div>
       </header>
       <button type="button" class="tournament-badge" id="btnTournamentMode">대회모드</button>
     </div>
 
-    <main id="app-main">
+    <main id="app-main" class="wk-frame">
+      <span class="wk-cross wk-cross-tl" aria-hidden="true">+</span>
+      <span class="wk-cross wk-cross-tr" aria-hidden="true">+</span>
+      <span class="wk-cross wk-cross-bl" aria-hidden="true">+</span>
+      <span class="wk-cross wk-cross-br" aria-hidden="true">+</span>
 
       <!-- SCREEN 1: PLAYER SELECT -->
       <section id="screen-1" class="screen">
         <div class="screen-intro">
+          <div class="screen-kicker">01 / PLAYER SELECTION</div>
           <h2>참가자 10명을 선택하세요</h2>
           <p id="selectCount" class="counter">0 / 10 선택됨</p>
         </div>
@@ -54,7 +60,7 @@
             <div class="temp-add-fields">
               <input type="text" id="tempTag" placeholder="닉네임#태그 (필수)" />
               <input type="text" id="tempName" placeholder="실명 (선택)" />
-              <button type="button" class="tier-trigger" id="tempTierTrigger" style="background:#F0F0F2; color:#9A9BA3; border:1.5px dashed #D8D9DE;">티어 선택</button>
+              <button type="button" class="tier-trigger" id="tempTierTrigger" style="background:var(--bg-alt); color:var(--ink-soft); border:1px dashed var(--line);">티어 선택</button>
               <button type="button" class="btn btn-primary" id="btnAddTemp">추가</button>
               <div class="tier-panel" id="tempTierPanel">
                 <div class="tier-panel-inner" id="tempTierPanelInner"></div>
@@ -64,6 +70,8 @@
           </div>
         </div>
 
+        <div class="wk-stripe" aria-hidden="true"></div>
+
         <div class="nav-row">
           <button class="btn btn-ghost" id="btn1-back" disabled>이전</button>
           <button class="btn btn-primary" id="btn1-next" disabled>다음</button>
@@ -72,8 +80,9 @@
 
       <!-- SCREEN 2: TEAM ASSIGN -->
       <section id="screen-2" class="screen hidden">
-        <div class="screen-intro" style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap;">
+        <div class="screen-intro screen-intro-split">
           <div>
+            <div class="screen-kicker">02 / TEAM ASSIGNMENT</div>
             <h2>1팀 / 2팀으로 나누세요</h2>
             <p class="counter"><span id="teamCounter">1팀 0명 · 2팀 0명</span> (각 5명 필요)</p>
           </div>
@@ -98,6 +107,8 @@
           </div>
         </div>
 
+        <div class="wk-stripe" aria-hidden="true"></div>
+
         <div class="nav-row">
           <button class="btn btn-ghost" id="btn2-back">이전</button>
           <button class="btn btn-primary" id="btn2-next" disabled>다음</button>
@@ -107,6 +118,7 @@
       <!-- SCREEN 3: GAME SETUP -->
       <section id="screen-3" class="screen hidden">
         <div class="screen-intro">
+          <div class="screen-kicker">03 / MATCH CONFIGURATION</div>
           <h2>게임 설정</h2>
           <p class="counter">몇 판을 진행할지 선택하고, 팀별로 사용할 맵을 고르세요</p>
         </div>
@@ -141,6 +153,8 @@
           <div id="sideResultSetup" class="side-result-setup hidden"></div>
         </div>
 
+        <div class="wk-stripe" aria-hidden="true"></div>
+
         <div class="nav-row">
           <button class="btn btn-ghost" id="btn3-back">이전</button>
           <button class="btn btn-primary" id="btn3-next" disabled>다음</button>
@@ -150,6 +164,7 @@
       <!-- SCREEN 4: RESULT -->
       <section id="screen-4" class="screen hidden">
         <div class="screen-intro">
+          <div class="screen-kicker">04 / FINAL RESULT</div>
           <h2>최종 결과</h2>
           <p class="counter">아래 결과를 PNG로 저장할 수 있습니다</p>
         </div>
@@ -173,6 +188,8 @@
 
         <div id="tournamentSaveMsg" class="load-error hidden"></div>
 
+        <div class="wk-stripe" aria-hidden="true"></div>
+
         <div class="nav-row">
           <button class="btn btn-ghost" id="btn4-back">이전</button>
           <button class="btn btn-primary hidden" id="btnSaveTournamentResult">경기 결과 저장 (GitHub)</button>
@@ -189,10 +206,17 @@
 
     </main>
 
-    <footer class="app-footer">data/players.json 데이터를 기반으로 생성됨 · <a href="admin.html">참가자 관리 (관리자용)에서 편집</a></footer>
+    <footer class="app-footer">
+      <span class="footer-brand">MATCHSPLIT</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>data/players.json 데이터를 기반으로 생성됨</span>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a href="admin.html">참가자 관리 (관리자용)에서 편집</a>
+    </footer>
 
     <div id="tournamentLoginOverlay" class="tournament-login-overlay hidden">
       <div class="tournament-login-box">
+        <div class="screen-kicker">TOURNAMENT ACCESS</div>
         <h3>대회모드</h3>
         <div class="nav-row">
           <button class="btn btn-ghost" id="btnTournamentViewerEnter">뷰어모드로 입장하기</button>
@@ -214,7 +238,10 @@
     <div id="balanceOverlay" class="balance-overlay hidden">
       <div class="balance-overlay-inner">
         <div class="balance-overlay-head">
-          <h3>팀 밸런스 옵션을 선택하세요</h3>
+          <div>
+            <div class="screen-kicker">AUTO BALANCE ENGINE</div>
+            <h3>팀 밸런스 옵션을 선택하세요</h3>
+          </div>
           <button type="button" class="balance-close" id="btnCloseBalance" aria-label="닫기">✕</button>
         </div>
         <p class="balance-overlay-sub">팀장 배정과 그룹 묶음은 유지한 채, 티어 차이가 가장 적은 조합 3가지를 계산했습니다. 옵션을 클릭하면 바로 적용됩니다.</p>
