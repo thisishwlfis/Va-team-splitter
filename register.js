@@ -288,9 +288,16 @@ $('#btnSubmit').addEventListener('click', () => {
   msgBox.style.borderColor = '';
   msgBox.style.color = '';
 
+  const seenTags = new Set();
   const cleaned = players
     .map(p => ({ tag: (p.tag||'').trim(), name: (p.name||'').trim(), tier: (p.tier||'').trim() }))
-    .filter(p => p.tag !== '');
+    .filter(p => {
+      if(p.tag === '') return false;
+      const key = p.tag.replace(/\s+/g, ' ').toLowerCase();
+      if(seenTags.has(key)) return false;
+      seenTags.add(key);
+      return true;
+    });
 
   if(cleaned.length === 0){
     msgBox.classList.remove('hidden');

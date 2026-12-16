@@ -121,19 +121,42 @@ async function fetchStaticJson(path){
   }
 }
 
+function normalizeTagKey(tag){
+  return String(tag || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function dedupePlayersList(list){
+  const seen = new Map();
+  const out = [];
+  (list || []).forEach(p => {
+    const tag = String(p.tag || '').trim();
+    if(!tag) return;
+    const key = normalizeTagKey(tag);
+    if(seen.has(key)){
+      const existing = seen.get(key);
+      if(!existing.name && p.name) existing.name = String(p.name).trim();
+      if(!existing.tier && p.tier) existing.tier = String(p.tier).trim();
+      return;
+    }
+    const clean = {
+      ...p,
+      tag,
+      name: String(p.name || '').trim(),
+      tier: String(p.tier || '').trim()
+    };
+    seen.set(key, clean);
+    out.push(clean);
+  });
+  return out;
+}
+
 async function loadPlayers(){
   try{
     const res = await fetch(`data/players.json?t=${Date.now()}`);
     if(!res.ok) throw new Error('data/players.json을 찾을 수 없습니다.');
     const raw = await res.json();
 
-    state.players = raw
-      .filter(r => r.tag && String(r.tag).trim() !== '')
-      .map(r => ({
-        tag: String(r.tag).trim(),
-        name: String(r.name || '').trim(),
-        tier: String(r.tier || '').trim()
-      }));
+    state.players = dedupePlayersList(raw);
 
     if(state.players.length === 0){
       throw new Error('참가자 데이터가 비어 있습니다. "참가자 관리" 페이지에서 추가해주세요.');
@@ -185,7 +208,9 @@ async function syncLiveRiotTiers(force){
   try{
     const result = await RiotSync.syncPlayers(state.players, { force: Boolean(force) });
     applyTagMigrations(result.tagChanges);
-    if(result.updatedCount > 0){
+    const beforeLen = state.players.length;
+    state.players = dedupePlayersList(state.players);
+    if(result.updatedCount > 0 || state.players.length !== beforeLen){
       renderPlayerGrid();
       if(typeof renderTeamScreen === 'function' && !$('#screen-2').classList.contains('hidden')){
         renderTeamScreen();
@@ -1319,7 +1344,7 @@ function addTempPlayer(){
     msg.innerHTML = '닉네임#태그를 입력해주세요.';
     return;
   }
-  if(state.players.some(p => p.tag === tag)){
+  if(state.players.some(p => normalizeTagKey(p.tag) === normalizeTagKey(tag))){
     msg.classList.remove('hidden');
     msg.innerHTML = '이미 같은 닉네임#태그가 목록에 있습니다.';
     return;

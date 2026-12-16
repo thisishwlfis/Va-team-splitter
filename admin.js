@@ -208,6 +208,34 @@ $('#btnClearToken').addEventListener('click', () => {
 
 /* ---------------- ROSTER LOAD & RENDER ---------------- */
 
+function normalizeTagKey(tag){
+  return String(tag || '').trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+function dedupePlayers(list){
+  const seen = new Map();
+  const out = [];
+  let removed = 0;
+  (list || []).forEach(p => {
+    const tag = String(p.tag || '').trim();
+    if(!tag) return;
+    const name = String(p.name || '').trim();
+    const tier = String(p.tier || '').trim();
+    const key = normalizeTagKey(tag);
+    if(seen.has(key)){
+      removed++;
+      const existing = seen.get(key);
+      if(name) existing.name = name;
+      if(tier) existing.tier = tier;
+      return;
+    }
+    const clean = { tag, name, tier };
+    seen.set(key, clean);
+    out.push(clean);
+  });
+  return { players: out, removed };
+}
+
 async function loadPlayers(){
   const status = $('#editorStatus');
   const errBox = $('#adminError');
@@ -217,9 +245,11 @@ async function loadPlayers(){
     const cfg = GitHubStore.getConfig();
     const result = await GitHubStore.fetchFile(cfg);
     currentSha = result.sha;
-    players = result.players || [];
+    const deduped = dedupePlayers(result.players || []);
+    players = deduped.players;
     const suffix = result.source === 'static' ? ' (정적 파일)' : '';
-    status.textContent = `${players.length}명 불러옴${suffix}`;
+    const dupNote = deduped.removed > 0 ? ` · 중복 ${deduped.removed}건 자동 제거됨 (저장 시 반영)` : '';
+    status.textContent = `${players.length}명 불러옴${suffix}${dupNote}`;
     renderRows();
   }catch(err){
     status.textContent = '';
@@ -419,9 +449,7 @@ $('#btnAddRow').addEventListener('click', () => {
 });
 
 function getCleanedPlayers(){
-  return players
-    .map(p => ({ tag: (p.tag||'').trim(), name: (p.name||'').trim(), tier: (p.tier||'').trim() }))
-    .filter(p => p.tag !== '');
+  return dedupePlayers(players).players;
 }
 
 $('#btnDownloadJson').addEventListener('click', () => {
@@ -553,7 +581,7 @@ async function approveRequest(issue){
     const additions = issue.players
       .map(p => ({ tag:(p.tag||'').trim(), name:(p.name||'').trim(), tier:(p.tier||'').trim() }))
       .filter(p => p.tag !== '');
-    const merged = players.concat(additions);
+    const merged = dedupePlayers(players.concat(additions)).players;
     const result = await GitHubStore.saveFile(cfg, merged, currentSha);
     currentSha = result.content ? result.content.sha : currentSha;
     players = merged;
