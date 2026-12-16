@@ -11,7 +11,7 @@
 const RIOT_SYNC_CONFIG = {
   // 예: 'https://matchsplit-riot-sync.yourname.workers.dev'
   // 비워두면 실시간 동기화를 건너뛰고 data/players.json 값만 사용합니다.
-  workerUrl: '',
+  workerUrl: 'https://valsplit.thisishwlfis.workers.dev',
   region: 'kr',
   platform: 'pc',
   // 'peak': 역대 최고 티어 기준 (권장) | 'current': 현재 시즌 티어 기준
