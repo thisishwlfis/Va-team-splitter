@@ -3,14 +3,8 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
 /* ============================================================
    관리자 화면 비밀번호 잠금 (보조 장치)
-   ⚠️ 이 값은 브라우저 코드에 그대로 남아있으므로 진짜 보안이 아닙니다.
-   실수로 admin.html 링크를 눌러본 사람을 막는 정도의 용도입니다.
-   실제 데이터 변경 권한은 이 브라우저에 저장하는 GitHub 토큰이 담당합니다.
-
-   비밀번호를 바꾸려면: 브라우저 콘솔에서 아래를 실행해 해시를 구한 뒤
-   ADMIN_PASSWORD_HASH 값을 교체하세요.
-     crypto.subtle.digest('SHA-256', new TextEncoder().encode('원하는비밀번호'))
-       .then(b => console.log(Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')))
+   - 비밀번호 입력 후 바로 명단 조회/편집 및 JSON 다운로드 가능
+   - GitHub 저장 / 신청 승인·반려 시에만 Personal Access Token 요청
    ============================================================ */
 const ADMIN_PASSWORD_HASH = 'c9452dcec3d330f089036f5bdd23c12a421cee51c316169199a3a1596b52e4bb';
 const ADMIN_SESSION_KEY = 'teamsplit_admin_unlocked';
@@ -26,8 +20,13 @@ function isUnlocked(){
 
 function showLogin(){
   $('#loginPanel').classList.remove('hidden');
-  $('#setupPanel').classList.add('hidden');
   $('#editorPanel').classList.add('hidden');
+  setTimeout(() => $('#loginPassword').focus(), 0);
+}
+
+function showEditor(){
+  $('#loginPanel').classList.add('hidden');
+  $('#editorPanel').classList.remove('hidden');
 }
 
 $('#btnLogin').addEventListener('click', attemptLogin);
@@ -56,33 +55,30 @@ async function attemptLogin(){
   }
 }
 
-const TIER_RANKS = ['Iron', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond', 'Ascendant', 'Immortal'];
-const TIER_OPTIONS = TIER_RANKS.flatMap(rank => [1, 2, 3].map(n => `${rank} ${n}`));
-TIER_OPTIONS.push('Radiant');
+const TIER_META = [
+  { key: 'Iron',      ko: '아이언',   color: '#8C929C', divisions: [1, 2, 3] },
+  { key: 'Bronze',    ko: '브론즈',   color: '#C28554', divisions: [1, 2, 3] },
+  { key: 'Silver',    ko: '실버',     color: '#CBD2DC', divisions: [1, 2, 3] },
+  { key: 'Gold',      ko: '골드',     color: '#EAB949', divisions: [1, 2, 3] },
+  { key: 'Platinum',  ko: '플래티넘', color: '#39C6BA', divisions: [1, 2, 3] },
+  { key: 'Diamond',   ko: '다이아',   color: '#A57CFF', divisions: [1, 2, 3] },
+  { key: 'Ascendant', ko: '초월자',   color: '#34D37B', divisions: [1, 2, 3] },
+  { key: 'Immortal',  ko: '불멸',     color: '#EC487F', divisions: [1, 2, 3] },
+  { key: 'Radiant',   ko: '레디언트', color: '#FFE07D', divisions: [] }
+];
+const TIER_MAP = Object.fromEntries(TIER_META.map(t => [t.key, t]));
+const ROMAN = { '1': 'I', '2': 'II', '3': 'III' };
 
-const TIER_COLORS = {
-  Iron:      { bg: 'linear-gradient(135deg,#5B5E66,#34363B)', text: '#FFFFFF' },
-  Bronze:    { bg: 'linear-gradient(135deg,#B27C4A,#7A4D26)', text: '#FFFFFF' },
-  Silver:    { bg: 'linear-gradient(135deg,#D7D9DD,#A6AAB1)', text: '#26272B' },
-  Gold:      { bg: 'linear-gradient(135deg,#F7D573,#DDAA2A)', text: '#3A2C00' },
-  Platinum:  { bg: 'linear-gradient(135deg,#33D0C3,#0E8377)', text: '#FFFFFF' },
-  Diamond:   { bg: 'linear-gradient(135deg,#C1A2FF,#7C4DFF)', text: '#FFFFFF' },
-  Ascendant: { bg: 'linear-gradient(135deg,#42DA84,#0F8C48)', text: '#FFFFFF' },
-  Immortal:  { bg: 'linear-gradient(135deg,#C13E7B,#6E1339)', text: '#FFFFFF' },
-  Radiant:   { bg: 'linear-gradient(135deg,#FFEBA8,#FFD65C)', text: '#5C4300' }
-};
-
+let openTierIdx = null;
 let currentSha = null;
 let players = [];
+let pendingAction = null;
 
 function init(){
-  if(GitHubStore.hasConfig()){
-    showEditor();
-    loadPlayers();
-    loadPendingRequests();
-  }else{
-    showSetup();
-  }
+  showEditor();
+  updateTokenBadge();
+  loadPlayers();
+  loadPendingRequests();
 }
 
 function boot(){
@@ -93,42 +89,124 @@ function boot(){
   }
 }
 
-function showSetup(prefill){
-  $('#setupPanel').classList.remove('hidden');
-  $('#editorPanel').classList.add('hidden');
-  const cfg = prefill || GitHubStore.getConfig() || {};
-  $('#cfgOwner').value = cfg.owner || '';
-  $('#cfgRepo').value = cfg.repo || '';
-  $('#cfgBranch').value = cfg.branch || 'main';
-  $('#cfgPath').value = cfg.path || 'data/players.json';
+/* ---------------- ON-DEMAND GITHUB TOKEN MODAL ---------------- */
+
+function updateTokenBadge(){
+  const badge = $('#ghTokenBadge');
+  const connected = GitHubStore.hasToken();
+  badge.textContent = connected ? 'GitHub 연결됨' : '토큰 미연결 · 읽기/편집';
+  badge.classList.toggle('is-connected', connected);
+  badge.classList.toggle('is-readonly', !connected);
+}
+
+function openTokenModal(reason, onReady){
+  pendingAction = typeof onReady === 'function' ? onReady : null;
+  const cfg = GitHubStore.getConfig();
+  $('#cfgOwner').value = cfg.owner;
+  $('#cfgRepo').value = cfg.repo;
+  $('#cfgBranch').value = cfg.branch;
+  $('#cfgPath').value = cfg.path;
   $('#cfgToken').value = '';
+  $('#cfgToken').placeholder = cfg.token ? '새 토큰으로 교체 (비워두면 기존 유지)' : 'ghp_... 또는 github_pat_...';
+  $('#tokenModalSub').textContent = reason || 'GitHub에 직접 저장하거나 신청을 승인·반려하려면 토큰이 필요합니다. 이 브라우저에만 저장됩니다.';
+  $('#btnSaveTokenModal').textContent = pendingAction ? '연결하고 계속' : '저장';
+  $('#btnClearToken').classList.toggle('hidden', !cfg.token);
+  $('#tokenModalError').classList.add('hidden');
+  $('#tokenModal').classList.remove('hidden');
+  setTimeout(() => $('#cfgToken').focus(), 0);
 }
 
-function showEditor(){
-  $('#setupPanel').classList.add('hidden');
-  $('#editorPanel').classList.remove('hidden');
+function closeTokenModal(clearPending){
+  $('#tokenModal').classList.add('hidden');
+  if(clearPending !== false) pendingAction = null;
 }
 
-$('#btnSaveConfig').addEventListener('click', () => {
-  const cfg = {
-    owner: $('#cfgOwner').value.trim(),
-    repo: $('#cfgRepo').value.trim(),
-    branch: $('#cfgBranch').value.trim() || 'main',
-    path: $('#cfgPath').value.trim() || 'data/players.json',
-    token: $('#cfgToken').value.trim()
-  };
-  if(!cfg.owner || !cfg.repo || !cfg.token){
-    alert('owner, repo, token은 필수입니다.');
+function ensureToken(reason, actionFn){
+  if(GitHubStore.hasToken()){
+    actionFn();
+  }else{
+    openTokenModal(reason, actionFn);
+  }
+}
+
+$('#btnOpenTokenModal').addEventListener('click', () => {
+  openTokenModal('GitHub Personal Access Token 또는 저장소 경로를 설정합니다. 토큰은 이 브라우저에만 저장됩니다.', null);
+});
+
+$('#btnCloseTokenModal').addEventListener('click', () => closeTokenModal(true));
+$('#btnCancelTokenModal').addEventListener('click', () => closeTokenModal(true));
+
+$('#tokenModal').addEventListener('click', (e) => {
+  if(e.target === $('#tokenModal')) closeTokenModal(true);
+});
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && !$('#tokenModal').classList.contains('hidden')){
+    closeTokenModal(true);
+  }
+});
+
+$('#cfgToken').addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') $('#btnSaveTokenModal').click();
+});
+
+$('#btnSaveTokenModal').addEventListener('click', () => {
+  const errBox = $('#tokenModalError');
+  errBox.classList.add('hidden');
+
+  const existing = GitHubStore.getConfig();
+  const inputToken = $('#cfgToken').value.trim();
+  const nextToken = inputToken || existing.token;
+  const nextOwner = $('#cfgOwner').value.trim();
+  const nextRepo = $('#cfgRepo').value.trim();
+  const nextBranch = $('#cfgBranch').value.trim() || 'main';
+  const nextPath = $('#cfgPath').value.trim() || 'data/players.json';
+
+  if(!nextOwner || !nextRepo){
+    errBox.classList.remove('hidden');
+    errBox.innerHTML = '<strong>저장소 정보 필요</strong><br>owner와 repo를 입력해주세요.';
     return;
   }
-  GitHubStore.saveConfig(cfg);
-  showEditor();
-  loadPlayers();
+  if(pendingAction && !nextToken){
+    errBox.classList.remove('hidden');
+    errBox.innerHTML = '<strong>토큰 필요</strong><br>GitHub에 반영하려면 Personal Access Token을 입력해주세요.';
+    return;
+  }
+
+  const repoChanged = (
+    nextOwner !== existing.owner ||
+    nextRepo !== existing.repo ||
+    nextBranch !== existing.branch ||
+    nextPath !== existing.path
+  );
+
+  GitHubStore.saveConfig({
+    owner: nextOwner,
+    repo: nextRepo,
+    branch: nextBranch,
+    path: nextPath,
+    token: nextToken
+  });
+
+  updateTokenBadge();
+  const nextFn = pendingAction;
+  closeTokenModal(true);
+
+  if(nextFn){
+    nextFn();
+  }else if(repoChanged || inputToken){
+    loadPlayers();
+    loadPendingRequests();
+  }
 });
 
-$('#btnReconfigure').addEventListener('click', () => {
-  showSetup();
+$('#btnClearToken').addEventListener('click', () => {
+  GitHubStore.clearToken();
+  updateTokenBadge();
+  closeTokenModal(true);
 });
+
+/* ---------------- ROSTER LOAD & RENDER ---------------- */
 
 async function loadPlayers(){
   const status = $('#editorStatus');
@@ -140,7 +218,8 @@ async function loadPlayers(){
     const result = await GitHubStore.fetchFile(cfg);
     currentSha = result.sha;
     players = result.players || [];
-    status.textContent = `${players.length}명 불러옴`;
+    const suffix = result.source === 'static' ? ' (정적 파일)' : '';
+    status.textContent = `${players.length}명 불러옴${suffix}`;
     renderRows();
   }catch(err){
     status.textContent = '';
@@ -157,19 +236,29 @@ function renderRows(){
     row.className = 'admin-row';
 
     const { rank, num } = parseTier(p.tier);
-    const c = tierColor(rank);
-    const triggerLabel = rank ? (rank === 'Radiant' ? 'Radiant' : `${rank} ${num || ''}`.trim()) : '티어 선택';
-    const triggerStyle = rank
-      ? `background:${c.bg}; color:${c.text};`
-      : `background:#F0F0F2; color:#9A9BA3; border:1.5px dashed #D8D9DE;`;
+    const hasTier = Boolean(rank);
+    const accent = hasTier ? tierColor(rank) : '';
+    const triggerLabel = hasTier ? (rank === 'Radiant' ? 'Radiant' : `${rank} ${num || ''}`.trim()) : '티어 선택';
+    const koSub = rank && TIER_MAP[rank] ? TIER_MAP[rank].ko : '';
+    const isOpen = openTierIdx === idx;
 
     row.innerHTML = `
       <input type="text" data-field="tag" data-idx="${idx}" value="${escapeAttr(p.tag)}" placeholder="닉네임#태그" />
       <input type="text" data-field="name" data-idx="${idx}" value="${escapeAttr(p.name)}" placeholder="실명" />
-      <button type="button" class="tier-trigger" data-idx="${idx}" style="${triggerStyle}">${escapeHtml(triggerLabel)}</button>
+      <button type="button"
+        class="tier-trigger ${hasTier ? 'has-value' : ''} ${isOpen ? 'is-open' : ''}"
+        data-idx="${idx}"
+        style="${hasTier ? `--tier-accent:${accent};` : ''}">
+        <span class="tier-trigger-main">
+          ${hasTier ? '<span class="tier-trigger-dot" aria-hidden="true"></span>' : ''}
+          <span class="tier-trigger-text">${escapeHtml(triggerLabel)}</span>
+          ${koSub ? `<span class="tier-trigger-ko">${escapeHtml(koSub)}</span>` : ''}
+        </span>
+        <span class="tier-trigger-caret" aria-hidden="true">▾</span>
+      </button>
       <button class="row-delete" data-idx="${idx}" aria-label="삭제">✕</button>
-      <div class="tier-panel" data-idx="${idx}">
-        <div class="tier-panel-inner">${buildTierGroupsHtml(idx, p.tier)}</div>
+      <div class="tier-panel ${isOpen ? 'open' : ''}" data-idx="${idx}">
+        <div class="tier-panel-inner">${buildTierGridHtml(idx, p.tier)}</div>
       </div>
     `;
     wrap.appendChild(row);
@@ -186,13 +275,15 @@ function renderRows(){
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.idx);
       players.splice(idx, 1);
+      if(openTierIdx === idx) openTierIdx = null;
+      else if(openTierIdx !== null && openTierIdx > idx) openTierIdx -= 1;
       renderRows();
     });
   });
   wireTierPickers(wrap);
 }
 
-/* ---------------- CUSTOM TIER PICKER (inline expanding panel) ---------------- */
+/* ---------------- CUSTOM TIER PICKER (Modern 3x3 Tactical Grid) ---------------- */
 function parseTier(value){
   if(!value) return { rank:null, num:null };
   if(value === 'Radiant') return { rank:'Radiant', num:null };
@@ -201,66 +292,122 @@ function parseTier(value){
 }
 
 function tierColor(rank){
-  return TIER_COLORS[rank] || { bg:'#E7E7EA', text:'#6B6D76' };
+  return (TIER_MAP[rank] && TIER_MAP[rank].color) || '#8A8F99';
 }
 
-function buildTierGroupsHtml(idx, currentValue){
-  const { rank, num } = parseTier(currentValue);
+function tierDisplayLabel(value){
+  const { rank, num } = parseTier(value);
+  if(!rank) return '';
+  if(rank === 'Radiant') return 'Radiant';
+  return `${rank} ${num || ''}`.trim();
+}
 
-  const groupsHtml = TIER_RANKS.map(r => {
-    const rc = tierColor(r);
-    const numsHtml = [1,2,3].map(n => {
-      const active = (rank === r && String(num) === String(n));
-      return `<button type="button" class="tier-num-btn ${active ? 'active' : ''}" data-idx="${idx}" data-rank="${r}" data-num="${n}">${n}</button>`;
+function buildTierGridHtml(idx, currentValue){
+  const { rank, num } = parseTier(currentValue);
+  const selectedLabel = tierDisplayLabel(currentValue);
+  const selectedColor = rank ? tierColor(rank) : '';
+
+  const cardsHtml = TIER_META.map(t => {
+    const isRankSelected = rank === t.key;
+    if(t.key === 'Radiant'){
+      return `
+        <button type="button"
+          class="tp-card tp-card-radiant ${isRankSelected ? 'is-selected' : ''}"
+          style="--tier-accent:${t.color};"
+          data-idx="${idx}" data-rank="Radiant" data-num="">
+          <div class="tp-card-head">
+            <span class="tp-emblem" aria-hidden="true"></span>
+            <div class="tp-card-titles">
+              <span class="tp-name">RADIANT</span>
+              <span class="tp-ko">${t.ko}</span>
+            </div>
+          </div>
+          <span class="tp-radiant-cta">${isRankSelected ? '선택됨' : '최상위 선택'}</span>
+        </button>`;
+    }
+
+    const divsHtml = t.divisions.map(n => {
+      const active = isRankSelected && String(num) === String(n);
+      return `<button type="button"
+        class="tp-div-btn ${active ? 'active' : ''}"
+        data-idx="${idx}" data-rank="${t.key}" data-num="${n}"
+        aria-label="${t.key} ${n}">${ROMAN[String(n)]}</button>`;
     }).join('');
+
     return `
-      <div class="tier-group">
-        <span class="tier-chip" style="background:${rc.bg}; color:${rc.text};">${r}</span>
-        <div class="tier-nums">${numsHtml}</div>
+      <div class="tp-card ${isRankSelected ? 'is-selected' : ''}" style="--tier-accent:${t.color};">
+        <div class="tp-card-head">
+          <span class="tp-emblem" aria-hidden="true"></span>
+          <div class="tp-card-titles">
+            <span class="tp-name">${t.key.toUpperCase()}</span>
+            <span class="tp-ko">${t.ko}</span>
+          </div>
+        </div>
+        <div class="tp-divs">${divsHtml}</div>
       </div>`;
   }).join('');
 
-  const radiantActive = rank === 'Radiant';
-  const rc = tierColor('Radiant');
-  const radiantHtml = `
-    <div class="tier-group tier-group-radiant">
-      <button type="button" class="tier-chip tier-chip-btn ${radiantActive ? 'active' : ''}" style="background:${rc.bg}; color:${rc.text};" data-idx="${idx}" data-rank="Radiant" data-num="">Radiant</button>
-    </div>`;
-
-  return groupsHtml + radiantHtml;
-}
-
-function closeAllTierPanels(scope){
-  (scope || document).querySelectorAll('.tier-panel.open').forEach(p => p.classList.remove('open'));
+  return `
+    <div class="tp-head">
+      <div class="tp-head-left">
+        <span class="tp-kicker">PEAK TIER</span>
+        ${selectedLabel
+          ? `<span class="tp-current-pill" style="--tier-accent:${selectedColor};"><span class="tp-dot"></span>${escapeHtml(selectedLabel)}</span>`
+          : `<span class="tp-current-empty">티어와 세부 등급(I·II·III)을 선택하세요</span>`}
+      </div>
+      <div class="tp-head-right">
+        ${selectedLabel ? `<button type="button" class="tp-clear-btn" data-idx="${idx}">초기화</button>` : ''}
+        <button type="button" class="tp-close-btn" data-idx="${idx}" aria-label="티어 선택 닫기">닫기</button>
+      </div>
+    </div>
+    <div class="tp-grid">${cardsHtml}</div>
+  `;
 }
 
 function wireTierPickers(wrap){
   wrap.querySelectorAll('.tier-trigger').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      const idx = btn.dataset.idx;
-      const panel = wrap.querySelector(`.tier-panel[data-idx="${idx}"]`);
-      const wasOpen = panel.classList.contains('open');
-      closeAllTierPanels(wrap);
-      if(!wasOpen) panel.classList.add('open');
+      const idx = Number(btn.dataset.idx);
+      openTierIdx = (openTierIdx === idx) ? null : idx;
+      renderRows();
     });
   });
 
-  wrap.querySelectorAll('.tier-num-btn, .tier-chip-btn').forEach(btn => {
+  wrap.querySelectorAll('.tp-div-btn, .tp-card-radiant').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = Number(btn.dataset.idx);
       const rank = btn.dataset.rank;
       const num = btn.dataset.num;
       players[idx].tier = rank === 'Radiant' ? 'Radiant' : `${rank} ${num}`;
+      openTierIdx = null;
+      renderRows();
+    });
+  });
+
+  wrap.querySelectorAll('.tp-clear-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.idx);
+      players[idx].tier = '';
+      renderRows();
+    });
+  });
+
+  wrap.querySelectorAll('.tp-close-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTierIdx = null;
       renderRows();
     });
   });
 }
 
 document.addEventListener('click', (e) => {
-  if(!e.target.closest('.tier-panel') && !e.target.closest('.tier-trigger')){
-    closeAllTierPanels(document);
+  if(openTierIdx !== null && !e.target.closest('.tier-panel') && !e.target.closest('.tier-trigger')){
+    openTierIdx = null;
+    renderRows();
   }
 });
 
@@ -271,14 +418,37 @@ $('#btnAddRow').addEventListener('click', () => {
   if(inputs.length) inputs[inputs.length - 1].focus();
 });
 
-$('#btnSave').addEventListener('click', async () => {
+function getCleanedPlayers(){
+  return players
+    .map(p => ({ tag: (p.tag||'').trim(), name: (p.name||'').trim(), tier: (p.tier||'').trim() }))
+    .filter(p => p.tag !== '');
+}
+
+$('#btnDownloadJson').addEventListener('click', () => {
+  const cleaned = getCleanedPlayers();
+  const blob = new Blob([JSON.stringify(cleaned, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'players.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+
+  const msgBox = $('#saveMsg');
+  msgBox.classList.remove('hidden');
+  msgBox.style.background = 'var(--success-bg)';
+  msgBox.style.borderColor = 'var(--success-line)';
+  msgBox.style.color = 'var(--success)';
+  msgBox.innerHTML = '<strong>players.json 다운로드 완료.</strong> 저장소의 <code>data/players.json</code>에 업로드해 반영할 수 있습니다.';
+});
+
+async function executeSaveToGitHub(){
   const msgBox = $('#saveMsg');
   msgBox.classList.add('hidden');
 
-  const cleaned = players
-    .map(p => ({ tag: (p.tag||'').trim(), name: (p.name||'').trim(), tier: (p.tier||'').trim() }))
-    .filter(p => p.tag !== '');
-
+  const cleaned = getCleanedPlayers();
   const btn = $('#btnSave');
   btn.disabled = true;
   btn.textContent = '저장 중...';
@@ -291,9 +461,9 @@ $('#btnSave').addEventListener('click', async () => {
     renderRows();
     $('#editorStatus').textContent = `${players.length}명 · 마지막 저장: 방금`;
     msgBox.classList.remove('hidden');
-    msgBox.style.background = '#F3FBF4';
-    msgBox.style.borderColor = '#BEE3C4';
-    msgBox.style.color = '#1E7A32';
+    msgBox.style.background = 'var(--success-bg)';
+    msgBox.style.borderColor = 'var(--success-line)';
+    msgBox.style.color = 'var(--success)';
     msgBox.innerHTML = '<strong>저장 완료.</strong> GitHub Pages에 반영되기까지 약 30초~1분 정도 걸릴 수 있습니다.';
   }catch(err){
     msgBox.classList.remove('hidden');
@@ -305,6 +475,10 @@ $('#btnSave').addEventListener('click', async () => {
     btn.disabled = false;
     btn.textContent = 'GitHub에 저장';
   }
+}
+
+$('#btnSave').addEventListener('click', () => {
+  ensureToken('편집한 명단을 GitHub 저장소에 커밋하려면 토큰이 필요합니다.', executeSaveToGitHub);
 });
 
 function escapeHtml(str){
@@ -362,8 +536,12 @@ function renderPendingList(pending){
     `;
     list.appendChild(card);
 
-    card.querySelector('.btn-approve').addEventListener('click', () => approveRequest(issue));
-    card.querySelector('.btn-reject').addEventListener('click', () => rejectRequest(issue));
+    card.querySelector('.btn-approve').addEventListener('click', () => {
+      ensureToken('등록 신청을 승인하고 명단에 반영하려면 GitHub 토큰이 필요합니다.', () => approveRequest(issue));
+    });
+    card.querySelector('.btn-reject').addEventListener('click', () => {
+      ensureToken('등록 신청 이슈를 반려(닫기)하려면 GitHub 토큰이 필요합니다.', () => rejectRequest(issue));
+    });
   });
 }
 

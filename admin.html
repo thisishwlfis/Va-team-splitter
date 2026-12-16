@@ -6,7 +6,7 @@
 <title>참가자 관리 · MatchSplit</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=20261216" />
+<link rel="stylesheet" href="style.css?v=20261216d" />
 </head>
 <body>
 
@@ -14,9 +14,11 @@
 
     <div class="header-row">
       <header class="app-header">
-        <div class="logo-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
-        <h1>참가자 관리</h1>
-        <a href="index.html" class="btn btn-ghost" style="text-decoration:none; padding:8px 14px; font-size:12.5px;">← 팀 나누기로</a>
+        <div class="brand-group">
+          <div class="logo-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
+          <h1>참가자 관리</h1>
+        </div>
+        <a href="index.html" class="btn btn-ghost header-back-btn">← 팀 나누기로</a>
       </header>
     </div>
 
@@ -31,59 +33,22 @@
         <div class="screen-intro">
           <div class="screen-kicker">ADMIN ACCESS</div>
           <h2>관리자 로그인</h2>
-          <p class="counter">비밀번호를 입력하세요. (참가자 등록 승인 권한이 있는 관리자만 접근하세요)</p>
+          <p class="counter">비밀번호를 입력하면 토큰 없이도 바로 명단과 등록 신청을 확인·편집할 수 있습니다.</p>
         </div>
         <div class="admin-form">
           <label>
             <span>비밀번호</span>
-            <input type="password" id="loginPassword" placeholder="비밀번호 입력" />
+            <input type="password" id="loginPassword" placeholder="비밀번호 입력" autocomplete="current-password" />
           </label>
-          <button class="btn btn-primary" id="btnLogin">로그인</button>
+          <div class="admin-form-actions">
+            <button class="btn btn-primary" id="btnLogin">로그인</button>
+          </div>
         </div>
         <div id="loginError" class="load-error hidden"></div>
-        <p class="hint-text" style="margin-top:16px;">
-          ⚠️ 이 비밀번호는 admin.js에 저장된 값과 비교하는 간단한 화면 잠금이며,
-          코드를 볼 수 있는 사람은 우회할 수 있는 <b>보조 장치</b>입니다.
-          실제 데이터 변경 권한은 여전히 이 브라우저에 저장된 GitHub 토큰이 담당합니다.
+        <p class="hint-text" style="margin-top:20px;">
+          GitHub 토큰은 처음에 입력할 필요가 없습니다. 명단을 수정한 뒤 <b>GitHub에 저장</b>하거나
+          신청을 <b>승인·반려</b>할 때만 한 번 연결하면 되며, 토큰 없이 <b>JSON 다운로드</b>도 가능합니다.
         </p>
-      </section>
-
-      <!-- SETUP PANEL (first time / reconfigure) -->
-      <section id="setupPanel" class="hidden">
-        <div class="screen-intro">
-          <div class="screen-kicker">REPOSITORY SETUP</div>
-          <h2>GitHub 저장소 연결</h2>
-          <p class="counter">이 브라우저에 한 번만 연결 정보를 저장하면, 이후엔 편집 후 저장만 누르면 됩니다.</p>
-        </div>
-
-        <div class="admin-form">
-          <label>
-            <span>owner (사용자명 또는 조직명)</span>
-            <input type="text" id="cfgOwner" placeholder="예: myGithubId" />
-          </label>
-          <label>
-            <span>repo (저장소 이름)</span>
-            <input type="text" id="cfgRepo" placeholder="예: team-splitter-site" />
-          </label>
-          <label>
-            <span>branch</span>
-            <input type="text" id="cfgBranch" placeholder="main" value="main" />
-          </label>
-          <label>
-            <span>파일 경로</span>
-            <input type="text" id="cfgPath" placeholder="data/players.json" value="data/players.json" />
-          </label>
-          <label>
-            <span>Personal Access Token</span>
-            <input type="password" id="cfgToken" placeholder="ghp_... 또는 github_pat_..." />
-          </label>
-          <p class="hint-text">
-            토큰은 <strong>이 브라우저에만</strong> 저장되며 코드나 저장소에 올라가지 않습니다.
-            GitHub → Settings → Developer settings → Fine-grained tokens 에서
-            해당 저장소에 대해 <b>Contents: Read and write</b> 권한으로 발급하세요.
-          </p>
-          <button class="btn btn-primary" id="btnSaveConfig">연결하고 불러오기</button>
-        </div>
       </section>
 
       <!-- EDITOR PANEL -->
@@ -94,14 +59,17 @@
             <h2>참가자 목록 편집</h2>
             <p class="counter" id="editorStatus">불러오는 중...</p>
           </div>
-          <button class="mini-btn" id="btnReconfigure">저장소 설정 변경</button>
+          <div class="admin-header-actions">
+            <span class="token-badge" id="ghTokenBadge">토큰 미연결</span>
+            <button class="mini-btn" id="btnOpenTokenModal">GitHub 토큰 설정</button>
+          </div>
         </div>
 
         <div class="pending-section">
-          <div class="screen-intro screen-intro-split" style="margin-bottom:14px; padding-bottom:12px;">
+          <div class="pending-section-head">
             <div>
               <div class="screen-kicker">PENDING APPROVAL</div>
-              <h2 style="font-size:18px;">등록 신청 대기 목록</h2>
+              <h3>등록 신청 대기 목록</h3>
               <p class="counter" id="pendingStatus">불러오는 중...</p>
             </div>
             <button class="mini-btn" id="btnRefreshPending">새로고침</button>
@@ -121,9 +89,12 @@
 
         <div class="wk-stripe" aria-hidden="true"></div>
 
-        <div class="nav-row" style="margin-top:14px;">
+        <div class="nav-row">
           <button class="btn btn-ghost" id="btnAddRow">+ 참가자 추가</button>
-          <button class="btn btn-primary" id="btnSave">GitHub에 저장</button>
+          <div class="admin-save-actions">
+            <button class="btn btn-ghost" id="btnDownloadJson">JSON 다운로드</button>
+            <button class="btn btn-primary" id="btnSave">GitHub에 저장</button>
+          </div>
         </div>
 
         <div id="saveMsg" class="load-error hidden"></div>
@@ -136,11 +107,70 @@
     <footer class="app-footer">
       <span class="footer-brand">MATCHSPLIT</span>
       <span class="footer-sep" aria-hidden="true">·</span>
-      <span>변경사항은 GitHub 저장소의 data/players.json에 즉시 커밋됩니다</span>
+      <span>GitHub에 저장하면 data/players.json에 즉시 커밋됩니다</span>
     </footer>
   </div>
 
-<script src="github-api.js?v=20261216"></script>
-<script src="admin.js?v=20261216"></script>
+  <!-- ON-DEMAND GITHUB TOKEN MODAL -->
+  <div id="tokenModal" class="balance-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tokenModalTitle">
+    <div class="balance-overlay-inner token-modal-inner">
+      <div class="balance-overlay-head">
+        <div>
+          <div class="screen-kicker">GITHUB WRITE ACCESS</div>
+          <h3 id="tokenModalTitle">GitHub 토큰 연결</h3>
+        </div>
+        <button type="button" class="balance-close" id="btnCloseTokenModal" aria-label="닫기">✕</button>
+      </div>
+      <p class="balance-overlay-sub" id="tokenModalSub">
+        GitHub에 직접 저장하거나 신청을 승인·반려하려면 토큰이 필요합니다. 이 브라우저에만 저장됩니다.
+      </p>
+
+      <div class="admin-form">
+        <label>
+          <span>Personal Access Token</span>
+          <input type="password" id="cfgToken" placeholder="ghp_... 또는 github_pat_..." autocomplete="off" />
+        </label>
+        <p class="hint-text">
+          GitHub → Settings → Developer settings → Fine-grained tokens 에서
+          <b>Contents: Read and write</b> · <b>Issues: Read and write</b> 권한으로 발급하세요.
+        </p>
+
+        <details class="token-advanced">
+          <summary>고급: 저장소 경로 변경</summary>
+          <div class="token-advanced-body">
+            <label>
+              <span>owner</span>
+              <input type="text" id="cfgOwner" placeholder="thisishwlfis" autocomplete="off" />
+            </label>
+            <label>
+              <span>repo</span>
+              <input type="text" id="cfgRepo" placeholder="Va-team-splitter" autocomplete="off" />
+            </label>
+            <label>
+              <span>branch</span>
+              <input type="text" id="cfgBranch" placeholder="main" autocomplete="off" />
+            </label>
+            <label>
+              <span>파일 경로</span>
+              <input type="text" id="cfgPath" placeholder="data/players.json" autocomplete="off" />
+            </label>
+          </div>
+        </details>
+
+        <div id="tokenModalError" class="load-error hidden"></div>
+
+        <div class="token-modal-actions">
+          <button type="button" class="mini-btn hidden" id="btnClearToken">토큰 연결 해제</button>
+          <div class="token-modal-actions-right">
+            <button type="button" class="btn btn-ghost" id="btnCancelTokenModal">취소</button>
+            <button type="button" class="btn btn-primary" id="btnSaveTokenModal">연결하고 계속</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script src="github-api.js?v=20261216d"></script>
+<script src="admin.js?v=20261216d"></script>
 </body>
 </html>

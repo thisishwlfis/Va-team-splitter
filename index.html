@@ -6,7 +6,7 @@
 <title>MatchSplit</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
-<link rel="stylesheet" href="style.css?v=20261216" />
+<link rel="stylesheet" href="style.css?v=20261216e" />
 </head>
 <body>
 
@@ -14,8 +14,10 @@
 
     <div class="header-row">
       <header class="app-header">
-        <div class="logo-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
-        <h1>MATCHSPLIT</h1>
+        <div class="brand-group">
+          <div class="logo-mark"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 0C12.6 7.7 13.4 10.6 24 12C13.4 13.4 12.6 16.3 12 24C11.4 16.3 10.6 13.4 0 12C10.6 10.6 11.4 7.7 12 0Z"/></svg></div>
+          <h1>MATCHSPLIT</h1>
+        </div>
         <div class="step-track" id="stepTrack">
           <span class="step active" data-step="1"><span class="step-num">01</span> 선택</span>
           <span class="step" data-step="2"><span class="step-num">02</span> 팀배정</span>
@@ -23,7 +25,6 @@
           <span class="step" data-step="4"><span class="step-num">04</span> 결과</span>
         </div>
       </header>
-      <button type="button" class="tournament-badge" id="btnTournamentMode">대회모드</button>
     </div>
 
     <main id="app-main" class="wk-frame">
@@ -34,10 +35,16 @@
 
       <!-- SCREEN 1: PLAYER SELECT -->
       <section id="screen-1" class="screen">
-        <div class="screen-intro">
-          <div class="screen-kicker">01 / PLAYER SELECTION</div>
-          <h2>참가자 10명을 선택하세요</h2>
-          <p id="selectCount" class="counter">0 / 10 선택됨</p>
+        <div class="screen-intro screen-intro-split">
+          <div>
+            <div class="screen-kicker">01 / PLAYER SELECTION</div>
+            <h2>참가자 10명을 선택하세요</h2>
+            <p id="selectCount" class="counter">0 / 10 선택됨</p>
+          </div>
+          <div id="syncStatusWrap" class="admin-header-actions hidden">
+            <span class="token-badge" id="syncStatusBadge">실시간 티어 동기화 중...</span>
+            <button type="button" class="mini-btn" id="btnSyncNow" title="실시간 티어 다시 불러오기">↻ 갱신</button>
+          </div>
         </div>
         <div id="playerGrid" class="player-grid">
           <!-- filled by JS -->
@@ -52,15 +59,15 @@
             </div>
           </div>
           <div id="tempAddPanel" class="temp-add-panel hidden">
-            <p class="hint-text" style="margin-bottom:10px;">
+            <p class="hint-text" style="margin-bottom:12px;">
               여기서 추가한 참가자는 <b>이번 팀 나누기에서만</b> 사용되고 저장되지 않습니다.
               고정 멤버로 계속 쓰려면 <a href="register.html">참가자 등록 신청</a> 또는
               <a href="admin.html">참가자 관리</a>를 이용하세요.
             </p>
             <div class="temp-add-fields">
-              <input type="text" id="tempTag" placeholder="닉네임#태그 (필수)" />
-              <input type="text" id="tempName" placeholder="실명 (선택)" />
-              <button type="button" class="tier-trigger" id="tempTierTrigger" style="background:var(--bg-alt); color:var(--ink-soft); border:1px dashed var(--line);">티어 선택</button>
+              <input type="text" id="tempTag" placeholder="닉네임#태그 (필수)" autocomplete="off" />
+              <input type="text" id="tempName" placeholder="실명 (선택)" autocomplete="off" />
+              <button type="button" class="tier-trigger" id="tempTierTrigger"><span class="tier-trigger-main"><span class="tier-trigger-text">티어 선택</span></span><span class="tier-trigger-caret" aria-hidden="true">▾</span></button>
               <button type="button" class="btn btn-primary" id="btnAddTemp">추가</button>
               <div class="tier-panel" id="tempTierPanel">
                 <div class="tier-panel-inner" id="tempTierPanelInner"></div>
@@ -172,13 +179,17 @@
         <div id="finalResultCapture" class="final-result-capture">
           <div class="result-columns" id="resultColumns">
             <div class="result-col">
-              <div class="team-title team-1">TEAM 1</div>
-              <div class="side-badge" id="side1">-</div>
+              <div class="result-col-head">
+                <div class="team-title team-1">TEAM 1</div>
+                <div class="side-badge" id="side1">-</div>
+              </div>
               <div id="resultTeam1" class="team-list"></div>
             </div>
             <div class="result-col">
-              <div class="team-title team-2">TEAM 2</div>
-              <div class="side-badge" id="side2">-</div>
+              <div class="result-col-head">
+                <div class="team-title team-2">TEAM 2</div>
+                <div class="side-badge" id="side2">-</div>
+              </div>
               <div id="resultTeam2" class="team-list"></div>
             </div>
           </div>
@@ -186,20 +197,12 @@
           <div class="map-result-list" id="finalMapResultList"></div>
         </div>
 
-        <div id="tournamentSaveMsg" class="load-error hidden"></div>
-
         <div class="wk-stripe" aria-hidden="true"></div>
 
         <div class="nav-row">
           <button class="btn btn-ghost" id="btn4-back">이전</button>
-          <button class="btn btn-primary hidden" id="btnSaveTournamentResult">경기 결과 저장 (GitHub)</button>
           <button class="btn btn-primary" id="btnSavePng">PNG로 저장</button>
         </div>
-      </section>
-
-      <!-- SCREEN T: TOURNAMENT MODE -->
-      <section id="screen-t" class="screen hidden">
-        <div id="tView"></div>
       </section>
 
       <div id="loadError" class="load-error hidden"></div>
@@ -213,27 +216,6 @@
       <span class="footer-sep" aria-hidden="true">·</span>
       <a href="admin.html">참가자 관리 (관리자용)에서 편집</a>
     </footer>
-
-    <div id="tournamentLoginOverlay" class="tournament-login-overlay hidden">
-      <div class="tournament-login-box">
-        <div class="screen-kicker">TOURNAMENT ACCESS</div>
-        <h3>대회모드</h3>
-        <div class="nav-row">
-          <button class="btn btn-ghost" id="btnTournamentViewerEnter">뷰어모드로 입장하기</button>
-          <button class="btn btn-primary" id="btnTournamentAdminToggle">관리자모드로 입장하기</button>
-        </div>
-        <div id="tournamentAdminPanel" class="tournament-admin-panel">
-          <input type="password" id="tournamentPassword" placeholder="비밀번호 입력" autocomplete="off" />
-          <div class="nav-row">
-            <button class="btn btn-primary" id="btnTournamentLogin">입장</button>
-          </div>
-        </div>
-        <div class="nav-row">
-          <button class="btn btn-ghost" id="btnTournamentCancel">취소</button>
-        </div>
-        <div id="tournamentLoginError" class="load-error hidden"></div>
-      </div>
-    </div>
 
     <div id="balanceOverlay" class="balance-overlay hidden">
       <div class="balance-overlay-inner">
@@ -251,7 +233,7 @@
   </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="github-api.js?v=20261216"></script>
-<script src="app.js?v=20261216"></script>
+<script src="riot-sync.js?v=20261216e"></script>
+<script src="app.js?v=20261216e"></script>
 </body>
 </html>
