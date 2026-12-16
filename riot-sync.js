@@ -128,6 +128,49 @@ const RiotSync = {
     return { updatedCount, tagChanges, totalChecked: players.length, fromCache: false };
   },
 
+
+  /**
+   * 단일 플레이어 실시간 검증 & 티어 조회 (GET /mmr)
+   * @param {string} rawTag - "닉네임#태그"
+   */
+  async lookupPlayer(rawTag){
+    if(!this.isEnabled()){
+      return { ok: false, error: '실시간 API Worker가 설정되지 않았습니다.' };
+    }
+    const clean = String(rawTag || '').trim();
+    if(!clean.includes('#')){
+      return { ok: false, invalidFormat: true, error: '닉네임과 #태그를 모두 입력해주세요.' };
+    }
+    const region = RIOT_SYNC_CONFIG.region || 'kr';
+    const platform = RIOT_SYNC_CONFIG.platform || 'pc';
+    const url = `${this.getBaseUrl()}/mmr?tag=${encodeURIComponent(clean)}&region=${encodeURIComponent(region)}&platform=${encodeURIComponent(platform)}`;
+
+    const res = await fetch(url, { cache: 'no-store' });
+    let data = null;
+    try{ data = await res.json(); }catch(e){ data = null; }
+
+    if(!res.ok || !data || !data.ok){
+      const status = (data && data.status) || res.status;
+      if(status === 404 || (data && data.error === 'empty_data')){
+        return { ok: false, notFound: true, status: 404, error: '존재하지 않는 플레이어입니다. 닉네임과 #태그를 다시 확인해주세요.' };
+      }
+      if(status === 429){
+        return { ok: false, status: 429, error: 'API 요청 한도에 도달했습니다. 잠시 후 다시 시도해주세요.' };
+      }
+      return { ok: false, status, error: `플레이어 조회에 실패했습니다. (오류 코드: ${status})` };
+    }
+
+    const tier = this.pickTier(data, '');
+    return {
+      ok: true,
+      tag: data.tag || clean,
+      tier,
+      peakTier: data.peakTier || '',
+      currentTier: data.currentTier || '',
+      rr: data.rr
+    };
+  },
+
   applyEntryToPlayer(player, entry, tagChanges){
     if(!entry || !entry.ok) return false;
     let changed = false;

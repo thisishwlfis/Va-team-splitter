@@ -1331,43 +1331,158 @@ function wireTempTierPicker(){
   });
 }
 
-function addTempPlayer(){
+let verifiedTempPlayer = null;
+
+function resetTempLookupUI(){
+  verifiedTempPlayer = null;
+  tempTier = '';
+  const resCard = $('#tempLookupResult');
+  if(resCard) resCard.classList.add('hidden');
+  const panel = $('#tempTierPanel');
+  if(panel) panel.classList.remove('open');
+  if($('#tempTierTrigger')) renderTempTierTrigger();
+}
+
+function showTempMsg(htmlMsg, isSuccess){
   const msg = $('#tempAddMsg');
-  msg.classList.add('hidden');
+  if(!msg) return;
+  msg.classList.remove('hidden');
+  if(isSuccess){
+    msg.style.background = 'var(--success-bg)';
+    msg.style.borderColor = 'var(--success-line)';
+    msg.style.color = 'var(--success)';
+  }else{
+    msg.style.background = '';
+    msg.style.borderColor = '';
+    msg.style.color = '';
+  }
+  msg.innerHTML = htmlMsg;
+}
 
-  const tag = $('#tempTag').value.trim();
-  const name = $('#tempName').value.trim();
-  const tier = tempTier;
+async function lookupTempPlayer(){
+  const msg = $('#tempAddMsg');
+  if(msg) msg.classList.add('hidden');
+  resetTempLookupUI();
 
-  if(!tag){
-    msg.classList.remove('hidden');
-    msg.innerHTML = '닉네임#태그를 입력해주세요.';
+  let rName = ($('#tempRiotName').value || '').trim();
+  let rTag = ($('#tempRiotTag').value || '').trim().replace(/^#/, '');
+
+  // 닉네임 칸에 "닉네임#태그" 통째로 붙여넣은 경우 자동 분리
+  if(rName.includes('#') && !rTag){
+    const idx = rName.lastIndexOf('#');
+    rTag = rName.slice(idx + 1).trim();
+    rName = rName.slice(0, idx).trim();
+    $('#tempRiotName').value = rName;
+    $('#tempRiotTag').value = rTag;
+  }
+
+  if(!rName || !rTag){
+    showTempMsg('<strong>닉네임과 #태그를 모두 입력해주세요.</strong> (예: 닉네임 / KR1)', false);
     return;
   }
+
+  const fullTag = `${rName}#${rTag}`;
+  if(state.players.some(p => normalizeTagKey(p.tag) === normalizeTagKey(fullTag))){
+    showTempMsg(`<strong>이미 목록에 있는 플레이어입니다.</strong> (${escapeHtml(fullTag)})`, false);
+    return;
+  }
+
+  const btn = $('#btnLookupTemp');
+  btn.disabled = true;
+  btn.textContent = '검색 중...';
+
+  try{
+    const res = await RiotSync.lookupPlayer(fullTag);
+    if(!res.ok){
+      if(res.notFound){
+        showTempMsg(`<strong>존재하지 않는 플레이어입니다.</strong><br><code>${escapeHtml(fullTag)}</code> 계정을 찾을 수 없습니다. 닉네임과 태그를 다시 확인해주세요.`, false);
+      }else{
+        showTempMsg(`<strong>검색 실패</strong><br>${escapeHtml(res.error || '잠시 후 다시 시도해주세요.')}`, false);
+      }
+      return;
+    }
+
+    // API가 반환한 공식 대소문자 태그로 한 번 더 중복 체크
+    if(state.players.some(p => normalizeTagKey(p.tag) === normalizeTagKey(res.tag))){
+      showTempMsg(`<strong>이미 목록에 있는 플레이어입니다.</strong> (${escapeHtml(res.tag)})`, false);
+      return;
+    }
+
+    verifiedTempPlayer = res;
+    tempTier = res.tier || '';
+
+    $('#tempFoundTag').textContent = res.tag;
+    const tierBits = [];
+    if(res.peakTier) tierBits.push(`<span>최고 ${getTierBadgeHtml(res.peakTier)}</span>`);
+    if(res.currentTier) tierBits.push(`<span>현재 ${getTierBadgeHtml(res.currentTier)}</span>`);
+    if(tierBits.length === 0) tierBits.push('<span class="temp-unrated-note">언랭크 · 아래에서 티어 직접 선택 가능</span>');
+    $('#tempFoundTiers').innerHTML = tierBits.join('');
+
+    renderTempTierTrigger();
+    $('#tempLookupResult').classList.remove('hidden');
+  }catch(err){
+    showTempMsg(`<strong>검색 중 오류가 발생했습니다.</strong><br>${escapeHtml(err.message || '네트워크 상태를 확인해주세요.')}`, false);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '검색';
+  }
+}
+
+function addTempPlayer(){
+  const msg = $('#tempAddMsg');
+  if(msg) msg.classList.add('hidden');
+
+  if(!verifiedTempPlayer){
+    showTempMsg('먼저 닉네임과 태그를 <strong>검색</strong>해 실제 플레이어인지 확인해주세요.', false);
+    return;
+  }
+
+  const tag = verifiedTempPlayer.tag;
+  const name = ($('#tempName').value || '').trim();
+  const tier = tempTier || verifiedTempPlayer.tier || '';
+
   if(state.players.some(p => normalizeTagKey(p.tag) === normalizeTagKey(tag))){
-    msg.classList.remove('hidden');
-    msg.innerHTML = '이미 같은 닉네임#태그가 목록에 있습니다.';
+    showTempMsg(`<strong>이미 목록에 있는 플레이어입니다.</strong> (${escapeHtml(tag)})`, false);
     return;
   }
 
   state.players.push({ tag, name, tier, temp: true });
   renderPlayerGrid();
 
-  $('#tempTag').value = '';
+  $('#tempRiotName').value = '';
+  $('#tempRiotTag').value = '';
   $('#tempName').value = '';
-  tempTier = '';
-  renderTempTierTrigger();
-  $('#tempTag').focus();
+  resetTempLookupUI();
+  showTempMsg(`<strong>${escapeHtml(tag)}</strong> 참가자가 임시로 추가되었습니다.`, true);
+  $('#tempRiotName').focus();
 }
 
 if($('#btnToggleTempAdd')){
   wireTempTierPicker();
   $('#btnToggleTempAdd').addEventListener('click', () => {
     $('#tempAddPanel').classList.toggle('hidden');
+    if(!$('#tempAddPanel').classList.contains('hidden')){
+      $('#tempRiotName').focus();
+    }
   });
+  $('#btnLookupTemp').addEventListener('click', lookupTempPlayer);
   $('#btnAddTemp').addEventListener('click', addTempPlayer);
-  $('#tempTag').addEventListener('keydown', (e) => { if(e.key === 'Enter') addTempPlayer(); });
-  $('#tempName').addEventListener('keydown', (e) => { if(e.key === 'Enter') addTempPlayer(); });
+
+  $('#tempRiotName').addEventListener('input', () => {
+    if(verifiedTempPlayer) resetTempLookupUI();
+  });
+  $('#tempRiotTag').addEventListener('input', () => {
+    if(verifiedTempPlayer) resetTempLookupUI();
+  });
+  $('#tempRiotName').addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') lookupTempPlayer();
+  });
+  $('#tempRiotTag').addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') lookupTempPlayer();
+  });
+  $('#tempName').addEventListener('keydown', (e) => {
+    if(e.key === 'Enter') addTempPlayer();
+  });
 }
 
 /* ---------------- STEP TRACK CLICK NAVIGATION ---------------- */

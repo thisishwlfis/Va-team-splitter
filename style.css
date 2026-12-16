@@ -2748,3 +2748,122 @@ main {
     flex: 1 1 0;
   }
 }
+
+
+/* ============================================================
+   TEMP PLAYER API SEARCH & VERIFICATION CARD
+   ============================================================ */
+.temp-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) auto minmax(0, 0.9fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.temp-hash-sep {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent-dark);
+  padding: 0 2px;
+  user-select: none;
+}
+
+.temp-search-row .btn {
+  height: 40px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
+.temp-result-card {
+  margin-top: 12px;
+  padding: 14px;
+  background: #0F1113;
+  border: 1px solid var(--line-strong);
+  border-left: 2px solid var(--success);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.temp-result-card.hidden {
+  display: none;
+}
+
+.temp-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.temp-result-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.temp-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1px solid var(--success-line);
+}
+
+.temp-result-tiers {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.temp-result-tiers > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.temp-unrated-note {
+  color: var(--ink-mute);
+  font-size: 11.5px;
+}
+
+.temp-result-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.temp-result-controls .btn {
+  height: 40px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .temp-search-row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.75fr);
+  }
+  .temp-search-row .btn {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .temp-result-controls {
+    grid-template-columns: 1fr;
+  }
+  .temp-result-controls .btn {
+    width: 100%;
+  }
+}
