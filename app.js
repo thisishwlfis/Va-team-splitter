@@ -1262,7 +1262,7 @@ $$('#boSelect .bo-btn').forEach(btn => {
    - 4단계 결과 화면에서 "경기 결과 저장" 버튼으로 GitHub 저장소에 커밋
    ⚠️ ADMIN_PASSWORD_HASH 값은 admin.js 상단의 값과 항상 동일하게 유지하세요.
    ============================================================ */
-const TOURNAMENT_ADMIN_PASSWORD_HASH = 'cbbd43db7343c78595d233d851d89a0f5435dd6c7cf6b57e0dbfd48ff5bf6aaa';
+const TOURNAMENT_ADMIN_PASSWORD_HASH = 'c9452dcec3d330f089036f5bdd23c12a421cee51c316169199a3a1596b52e4bb';
 const TOURNAMENT_RESULTS_PATH = 'data/tournament-results.json';
 
 async function tSha256Hex(str){
